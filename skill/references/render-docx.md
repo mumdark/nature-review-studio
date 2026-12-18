@@ -2,22 +2,27 @@
 
 > **V1.2.0 changes**: Rendering is style-driven through Word built-in headings and named body styles; fonts are Calibri with eastAsia = Microsoft YaHei, and ad-hoc run bolding is prohibited outside the approved bolding rules.
 
-The docx is produced by `build/pipeline/render_review_docx.py`. The skill hands it a
-JSON payload and a target path; the script handles fonts, headings, table rendering,
-and bilingual heading selection.
+The docx is produced by `scripts/render_review_docx.py` from the release chosen by
+[version selection](upstream-sync.md). Set that release root as `NRS_ROOT` for the
+invocation and use the absolute script path so companion imports and dependencies
+come from the same version. The skill hands it a JSON payload and an absolute
+target path in the user's project; the script handles fonts, headings, table
+rendering, and bilingual heading selection.
 
 ## 1. CLI
 
 ```bash
-python build/pipeline/render_review_docx.py ^
-  --payload <tmp.json> ^
-  --out <output.docx> ^
+python "<selected-release-root>/scripts/render_review_docx.py" \
+  --payload <tmp.json> \
+  --out <absolute-project-output.docx> \
   --language zh | en
 ```
 
-Word output defaults to uild/output/<case_id>_<YYYYMMDD>.docx; a mandatory
-same-stem Markdown companion is written beside it. Failures exit 1
-and write the failing byte location to stderr.
+Always pass `--out`: use the requested directory or default to
+`<project-root>/build/output/<entry>_<case_id>_<YYYYMMDD>.docx`. The script's own
+default is inside the release, so do not rely on it when using an installed or
+cached version. A mandatory same-stem Markdown companion is written beside the
+DOCX. Failures exit non-zero and report diagnostics to stderr.
 
 ## 2. Payload schema (top-level)
 
