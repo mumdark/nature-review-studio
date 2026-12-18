@@ -1,4 +1,4 @@
-# nature-review-studio (V1.4.1)
+# nature-review-studio (V1.4.2)
 
 > **中文名：Nature_ReviewStudio 多视角高水平审稿与回复蒸馏系统**
 
@@ -12,21 +12,37 @@ V1.4.0 establishes a strict **two-file deliverable**:
 - A **revision task table** at the end.
 - **No preamble, no compliance note, no coverage note, no claim-evidence map dump, no critic-flag block** — those are internal-only.
 - Output language follows the user's prompt language (Chinese / English auto-detect).
-- Meta `.docx` rendering is done by the offline Python script `build/pipeline/render_review_docx.py` in the project workspace.
+- `.docx` rendering is done by `scripts/render_review_docx.py` in the selected release.
+
+## Version selection
+
+Before each review, response, or knowledge-ingestion task, follow
+[version selection](references/upstream-sync.md) to check GitHub `main` once and
+select a complete repository snapshot. Keep one version for a batch or combined
+task, honor pinned versions and offline work, and use the last complete local
+version if synchronization fails. The installed entry and bundled release remain
+available as the fallback. The `update` interface below continues to ingest PRF
+material into the knowledge base.
 
 ## File layout
 
 ```
-nature-review-studio/
-├── SKILL.md                  # entry point + contract
-├── README.md                 # this file
-└── references/
-    ├── workflow.md           # entry detection + orchestration
-    ├── review-axes.md        # 12 concern axes + per-reviewer output structure
-    ├── response-axes.md      # 21 response strategies + 8 status taxonomy
-    ├── adversarial-checklist.md  # internal QA only (NOT emitted to file)
-    ├── source-basis.md       # snapshot provenance + extension commands
-    └── render-docx.md        # docx payload schema + CLI
+<release-root>/
+├── skill/
+│   ├── SKILL.md              # entry point + contract
+│   ├── README.md             # this file
+│   └── references/
+│       ├── upstream-sync.md  # version selection + fallback
+│       ├── workflow.md       # entry detection + orchestration
+│       ├── review-axes.md    # 12 concern axes + per-reviewer output structure
+│       ├── response-axes.md  # 21 response strategies + 8 status taxonomy
+│       ├── adversarial-checklist.md  # internal QA only
+│       ├── source-basis.md   # bundled knowledge + extension commands
+│       └── render-docx.md    # docx payload schema + CLI
+├── .release-manifest.json    # runtime resource checksums
+├── scripts/                  # sync_upstream.py, renderers, pipeline and dependencies
+├── knowledge/                # four bundled JSON files; no full cases.jsonl
+└── install.ps1
 ```
 
 ## Three entries
@@ -39,40 +55,50 @@ nature-review-studio/
 
 ## How Codex uses this skill
 
-1. User prompt triggers one of the three entries.
-2. Skill runs the silent adversarial check.
-3. Skill hands a JSON payload to the offline Python render script.
-4. Render script emits one `.docx` and one same-stem `.md`.
-5. Codex reports both paths; it does not create additional report files.
+1. Select the skill version once, then route the user's request to an interface.
+2. Read references, scripts, and bundled knowledge from the selected release.
+3. For review or response, run the silent adversarial check and hand a JSON payload
+   to the renderer with the selected release root as the invocation's `NRS_ROOT`.
+4. Pass an absolute project `--out`; the renderer emits one `.docx` and one
+   same-stem `.md` outside the installed skill and version cache.
+5. Report both paths. The ingestion interface writes new knowledge snapshots in
+   the user's project instead.
 
 ## Re-install the skill
 
 From the project root:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File nature_open_peer_review/build/pipeline/install_skill.ps1
+powershell -ExecutionPolicy Bypass -File ./install.ps1
 ```
 
 The script:
 
-1. Backs up any previous install (timestamped).
-2. Copies `.codex/skills/nature-review-studio/` to the Codex global skills folder.
-3. Verifies SKILL.md frontmatter and all 6 references are present.
-4. Prints `[ok] Installed nature-review-studio v1.4.1 ...`.
+1. Verifies the release manifest, then backs up any previous install (timestamped).
+2. Copies `skill/` to the Codex global skills folder.
+3. Records the bundled release root in `.nrs_root`; keep that release directory.
+4. Verifies SKILL.md frontmatter and all 7 references are present.
+5. Prints `[ok] Installed nature-review-studio v1.4.2 ...`.
 
-## Quick commands
+## Script commands
 
-| Action | Command |
-|---|---|
-| Render an English review docx from a real sample | `python nature_open_peer_review/build/pipeline/render_review_docx.py --payload build/samples/sample_50/payload_review_en.json --out build/output/review_en.docx` |
-| Render a Chinese review docx | same, with `payload_review_zh.json` |
-| Generate a one-shot ad-hoc docx without writing payload JSON | `python nature_open_peer_review/build/pipeline/render_review_docx_quick.py --case-id foo --language zh --band "重大修改" --editor-paragraph "..." --reviewer "Mechanism Reviewer||Overall paragraph||Major heading 1\|Major heading 2\| Minor heading 1" --out build/output/foo.docx` |
-| Re-distill 50 cases | `python nature_open_peer_review/build/pipeline/run_pipeline.py --input nature_open_peer_review/PDFs/Nature/2025 --out nature_open_peer_review/build/samples/sample_50 --limit 50 --anonymize --quiet` |
-| Run full batch | `powershell -ExecutionPolicy Bypass -File nature_open_peer_review/build/pipeline/run_full_batch.ps1` |
+Set `NRS_ROOT` to the selected release root for each invocation. Use absolute
+paths for project inputs and outputs; commands below use placeholders.
+
+```bash
+python "<selected-release-root>/scripts/render_review_docx.py" \
+  --payload <payload.json> --out <project-root>/build/output/review.docx
+
+python "<selected-release-root>/scripts/run_pipeline.py" \
+  --input <PRF-folder> --out <project-root>/build/snapshots/<new-snapshot> \
+  --limit 50 --anonymize --quiet
+```
+
+Remove `--limit 50` to process all supplied PRF PDFs.
 
 ## Sample outputs
 
-Saved under `build/output/` for inspection:
+Bundled under the release's `output/` for inspection:
 
-- `review_en_sample.docx` — English render of Aarsland_2025 distilled payload.
-- `review_zh_sample.docx` — Chinese render of the same case.
+- `review_sample_en.docx` and `.md` — English review sample.
+- `review_sample_zh.docx` and `.md` — Chinese review sample.

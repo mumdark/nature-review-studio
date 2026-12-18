@@ -1,6 +1,20 @@
-# Release Notes — v1.4.1
+# Release Notes — v1.4.2
 
 [简体中文](RELEASE_NOTES.md) · **English**
+
+## v1.4.2 — 2026-12-17
+
+- Add executable task selection for exact tags, full commits, local releases, offline use and legacy 1.4.1 layouts.
+- Validate resources and SHA-256 manifests before installation and activation. Cache by commit, switch atomically, and recover a verified release on failure. Exercise the workflow with local Git tests.
+- Prefer native rendering dependencies on macOS to avoid loading Windows lxml binaries.
+
+### Initial update — 2026-12-12
+
+- Align version selection with nature-plot-studio: check GitHub `main` before each review, response, or knowledge-ingestion task and use a complete repository snapshot by commit SHA. Batches and combined tasks use one version.
+- Add `skill/references/upstream-sync.md` covering an isolated temporary cache, snapshot validation, switching only after files are ready, retained previous versions, offline fallback, and pinned versions.
+- Resolve the `skill/` entry, root-level `scripts/`, and bundled `knowledge/` from the same release. Set `NRS_ROOT` for each script invocation and keep deliverables and ingested knowledge snapshots in the user's project.
+- Correct obsolete `build/pipeline/` paths. The existing `update` interface continues to ingest and distill PRF material.
+- Move version and other extra frontmatter fields under `metadata` to match the standard skill format and plot's version declaration. Include the new sync reference in installation checks.
 
 ## v1.4.1 — 2026-07-14
 

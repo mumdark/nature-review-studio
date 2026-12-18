@@ -1,6 +1,20 @@
-# Release Notes — v1.4.1
+# Release Notes — v1.4.2
 
 **简体中文（默认）** · [English](RELEASE_NOTES_EN.md)
+
+## v1.4.2 (2026-12-17)
+
+- 新增可执行的版本选择脚本，支持精确标签、完整 SHA、本地快照、离线使用及 1.4.1 旧版目录。
+- 安装和切换前验证发行资源及 SHA-256 清单。按提交缓存快照，校验后原子切换，失败时回退。增加本地 Git 流程测试。
+- 修正 macOS 上 Windows 版 lxml 遮挡原生渲染依赖的问题。
+
+### 2026-12-12 初始更新
+
+- 与 nature-plot-studio 对齐：每次审稿、回复或知识入库任务开始前检查 GitHub `main`，按提交 SHA 选择完整仓库快照，批量和组合任务共用一个版本。
+- 新增 `skill/references/upstream-sync.md`，定义独立临时缓存、完整快照校验、就绪后切换、保留旧版本、离线回退和指定版本规则。
+- 明确 `skill/` 入口与仓库根目录 `scripts/`、`knowledge/` 的对应关系，每次脚本调用使用所选版本的 `NRS_ROOT`，产物和用户知识快照写入用户项目。
+- 修正相关指令中的旧 `build/pipeline/` 路径；原有 `update` 接口继续负责 PRF 入库和蒸馏。
+- 将版本等附加 frontmatter 字段归入 `metadata`，与标准 skill 格式及 plot 的版本声明方式一致；安装检查包含新增同步说明。
 
 ## v1.4.1 (2026-07-14)
 
