@@ -46,7 +46,12 @@ def _nrs_root() -> Path:
     return here.parents[3]  # legacy workspace fallback
 
 _NRS_ROOT = _nrs_root()
-sys.path.insert(0, str(_NRS_ROOT / "scripts" / "python_docx"))
+# The bundled lxml extension is specific to CPython 3.11 on Windows x64.
+# Prefer a compatible native installation on other platforms.
+if sys.platform == "win32" and sys.version_info[:2] == (3, 11) and os.environ.get("PROCESSOR_ARCHITECTURE") == "AMD64":
+    sys.path.insert(0, str(_NRS_ROOT / "scripts" / "python_docx"))
+else:
+    sys.path.append(str(_NRS_ROOT / "scripts" / "python_docx"))
 
 try:
     from docx import Document

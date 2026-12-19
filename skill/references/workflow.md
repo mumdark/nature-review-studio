@@ -4,7 +4,13 @@
 
 This document is the orchestration backbone. Codex dispatches the user's request
 into one of three operational chains, then routes the result through a single
-**docx render pipeline** that emits exactly one Word file.
+**docx render pipeline** that emits one Word file and one same-stem Markdown file.
+
+Use the `release_root` returned by [version selection](upstream-sync.md) at task
+start. Run selection only if it has not yet run. Keep that root for all interfaces in a
+combined request. Set that root as `NRS_ROOT` for script invocations; resolve
+`scripts/` and bundled `knowledge/` there and references under its `skill/`.
+Resolve output paths in the user's project, outside installed and cached releases.
 
 ## 0. Entry detection
 
@@ -12,7 +18,7 @@ into one of three operational chains, then routes the result through a single
 |---|---|---|
 | User supplies only a manuscript (no reviewer report) and asks for "审稿" / "评审" / "review" / "Nature-style review" | `review` | |
 | User supplies a manuscript AND reviewer report, and asks for "回复" / "response" / "rebuttal" / "逐条" / "point-by-point" / "回信" / "编辑信" | `respond` | If reviewer report is missing, fall back to `review` first and synthesize a hypothetical reviewer set |
-| User asks to "入库" / "蒸馏" / "更新知识库" / "ingest" / "rebuild knowledge base" | `update` | Triggers the offline Python pipeline under `build/pipeline/` |
+| User asks to "入库" / "蒸馏" / "更新知识库" / "ingest" / "rebuild knowledge base" | `update` | Triggers the offline Python pipeline under the selected release's `scripts/` |
 
 Multiple entries in one prompt are allowed; the skill executes them in the
 order `update → review → respond` so the new knowledge is consulted first.
@@ -124,12 +130,12 @@ The editor letter's revision-level band follows the same rule as `review`
 ```
 Input: folder of PRF PDFs
    ↓
-python build/pipeline/run_pipeline.py \
+python "<selected-release-root>/scripts/run_pipeline.py" \
     --input <folder> --out <new_out_dir> --anonymize
    ↓
 Diff new cases.jsonl against previous stable snapshot.
    ↓
-Stage new snapshot under build/snapshots/ — never overwrite.
+Stage new snapshot under the user's project build/snapshots/ — never overwrite.
    ↓
 Console update_report summary (NOT written into a docx).
 ```
@@ -139,9 +145,9 @@ Console update_report summary (NOT written into a docx).
 After generation and silent self-check, the skill hands a JSON payload to:
 
 ```
-python build/pipeline/render_review_docx.py \
+python "<selected-release-root>/scripts/render_review_docx.py" \
     --payload <tmp.json> \
-    --out <output.docx> \
+    --out <absolute-project-output.docx> \
     --language zh | en
 ```
 

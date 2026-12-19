@@ -6,16 +6,25 @@ This document is the **provenance record** for the skill. It enumerates exactly
 what data is used to build the knowledge base, what is in scope, and what is
 out of scope.
 
-## 1. Distilled knowledge snapshot (V1.1.0)
+## 1. Bundled knowledge and optional offline corpus
 
-The skill ships with a snapshot from the project workspace:
+Use `knowledge/` from the release chosen by [version selection](upstream-sync.md).
+The release includes four aggregate and provenance files:
 
 ```
-build/samples/sample_50/cases.jsonl      50 PRF cases, anonymized
-build/samples/sample_50/manifest.tsv     provenance + sanity stats
+knowledge/index_axes.json          canonical concern-axis frequencies and mappings
+knowledge/index_methods.json       method-family frequencies
+knowledge/index_severity.json      severity distributions by concern axis
+knowledge/snap_full_v1.2.json       1287-case count and source SHA256 metadata
 ```
 
-Each `cases.jsonl` row is a structured Case with:
+The full `cases.jsonl` and its `manifest.tsv` are not bundled. Similar-case
+retrieval and full-corpus audits need a separately supplied local corpus; if none
+is available, use the bundled aggregates and references without claiming that
+historical cases were retrieved. User-ingested snapshots stay in the user's
+project and are not replaced by a skill-version switch.
+
+Each row in an optional `cases.jsonl` is a structured Case with:
 
 ```json
 {
@@ -58,33 +67,31 @@ copied into the docx.
 
 ## 3. Building or extending the snapshot
 
-Run from the project root:
+Use the selected release's scripts with its root as the invocation's `NRS_ROOT`.
+Keep input PDFs and new snapshots in the user's project, outside the installed
+skill and version cache. Use absolute input and output paths:
 
 ```bash
-python nature_open_peer_review/build/pipeline/run_pipeline.py ^
-  --input nature_open_peer_review/PDFs/Nature/2025 ^
-  --out nature_open_peer_review/build/snapshots/snap_YYYYMMDD ^
-  --anonymize ^
-  --doi-catalog nature_open_peer_review/Nature_catalog.tsv
+python "<selected-release-root>/scripts/run_pipeline.py" \
+  --input <project-root>/PDFs/Nature/2025 \
+  --out <project-root>/build/snapshots/snap_YYYYMMDD \
+  --anonymize \
+  --doi-catalog <project-root>/Nature_catalog.tsv
 ```
 
 For incremental updates:
 
 ```bash
-python nature_open_peer_review/build/pipeline/run_pipeline.py ^
-  --input nature_open_peer_review/PDFs/Nature/2026 ^
-  --out nature_open_peer_review/build/snapshots/snap_YYYYMMDD_v2 ^
-  --anonymize ^
-  --doi-catalog nature_open_peer_review/Nature_Communications_catalog.tsv
+python "<selected-release-root>/scripts/run_pipeline.py" \
+  --input <project-root>/PDFs/Nature/2026 \
+  --out <project-root>/build/snapshots/snap_YYYYMMDD_v2 \
+  --anonymize \
+  --doi-catalog <project-root>/Nature_Communications_catalog.tsv
 ```
 
 then run the snapshot diff (added in V1.2) to merge into the active snapshot.
 
-For the full 1287-PDF batch:
-
-```bash
-powershell -ExecutionPolicy Bypass -File nature_open_peer_review/build/pipeline/run_full_batch.ps1
-```
+The same pipeline processes the full supplied folder when `--limit` is omitted.
 
 ## 4. Adversarial snapshot validation
 
@@ -94,8 +101,9 @@ Every snapshot must pass:
 - `tests/test_round_consistency.py` — round_ids are monotonic and non-decreasing
 - `tests/test_rebuttal_pairs.py` — each rebuttal paragraph is anchored to a reviewer comment
 
-Tests live under `build/pipeline/tests/` and can be added by maintainers who
-follow the same harness.
+Release tests live under `tests/` at the selected release root. Use corpus
+validation checks only when the optional corpus and applicable tests are present;
+do not report an unavailable check as passed.
 
 ## 5. Out of scope (current V1.1.0)
 

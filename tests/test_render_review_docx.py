@@ -20,8 +20,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ENV_ROOT = os.environ.get("NRS_ROOT") or os.environ.get("NRL_ROOT")
-NRS_ROOT = Path(ENV_ROOT).resolve() if ENV_ROOT else HERE.parents[1]
-sys.path.insert(0, str(NRS_ROOT / "scripts" / "python_docx"))
+NRS_ROOT = Path(ENV_ROOT).resolve() if ENV_ROOT else HERE.parent
+sys.path.append(str(NRS_ROOT / "scripts" / "python_docx"))
 PYTHON = sys.executable
 SCRIPT = str(NRS_ROOT / "scripts" / "render_review_docx.py")
 
@@ -139,7 +139,7 @@ def main() -> None:
             payload_path.write_text(json.dumps(_minimal_payload(lang, case_id), ensure_ascii=False, indent=2), encoding="utf-8")
             r = subprocess.run(
                 [PYTHON, SCRIPT, "--payload", str(payload_path), "--out", str(out_docx)],
-                capture_output=True, text=True,
+                capture_output=True, text=True, env={**os.environ, "NRS_ROOT": str(NRS_ROOT)},
             )
             if r.returncode != 0:
                 print(f"FAIL render {out_docx.name}: rc={r.returncode} stderr={r.stderr.strip()}")
