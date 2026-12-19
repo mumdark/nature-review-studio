@@ -327,7 +327,7 @@
     "scripts/python_docx/typing_extensions.py": "4040ca1a1ecbee00d1385c12a93084d1c5bd46f0b774f07e5ae7e91c4f55e696",
     "scripts/render_review_docx.py": "97fbf1a643f17e21fcc93762450b1a97c0ef6e47b43d838016c72c09d49ed85e",
     "scripts/render_review_md.py": "49d05183ead71cece1e4a519ef44c97ef800c78efd371e8df5f8ef9c96affd6f",
-    "scripts/run_pipeline.py": "3baa0f2441696b317b860b54ad2df35993bd37ae035ca9e747b6ce659c7a8e3f",
+    "scripts/run_pipeline.py": "b9b969834115d2cb5cef651bfc6708bf68d4fe40215f70314e0119fc1da14471",
     "scripts/segmenter.py": "3cd812dbae369d59ec0d788a089cb2e4e79c147704b0ce98f763a7902b843195",
     "scripts/sync_upstream.py": "cf6f973c44edba43a5631fc9cfc424c0eb485921389b759d1ccce403e8c76ac3",
     "skill/README.md": "dfe9483d2dd82bbe3583f18839b0cfae5f7db23883c8699fd6c890402622630b",
@@ -340,7 +340,7 @@
     "skill/references/upstream-sync.md": "2799f110c9b7e743a4fb4f36256a7100d9b57344255c1dea1a9710998fab73ce",
     "skill/references/workflow.md": "468293fcce9c6452b40db7abd79a737f8b5c41471578dfda8d121bf550c79a7c"
   },
-  "files_sha256": "5d362e9caf9ac328eed23e506aff8f0dc0e27e991c156a5a3b980c3a7b9d2c63",
+  "files_sha256": "b8a89d0752fe76696c1d832bc9ced26ffb9e4b21db88fb32362df981d91ac954",
   "name": "nature-review-studio",
   "schema_version": 1,
   "version": "1.4.2"

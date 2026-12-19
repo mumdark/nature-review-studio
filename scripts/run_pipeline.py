@@ -34,6 +34,16 @@ def make_case_id(pdf_path: str) -> str:
     return f"{base}__{h}"
 
 
+def infer_journal(pdf_path: str) -> str:
+    """Infer the journal from a path on either Windows or POSIX systems.
+
+    Normalize both separator styles and compare complete path components so a
+    directory such as Nature is recognized consistently on every host.
+    """
+    components = [part.casefold() for part in str(pdf_path).replace("\\", "/").split("/") if part]
+    return "Nature" if "nature" in components else ""
+
+
 def process_one(pdf_path: str, *, apply_anonymize: bool, doi_map: dict) -> dict:
     pages = pdf_reader.extract_pages(pdf_path)
     seg = segmenter.segment(pages)
@@ -44,7 +54,7 @@ def process_one(pdf_path: str, *, apply_anonymize: bool, doi_map: dict) -> dict:
     )
     # Try to attach a DOI from the catalog
     case["doi"] = doi_map.get(Path(pdf_path).name.lower(), "")
-    case["journal"] = "Nature" if "/Nature\\" in pdf_path or "/Nature/" in pdf_path else ""
+    case["journal"] = infer_journal(pdf_path)
     if apply_anonymize:
         distill_units.anonymize_case(case, anonymize.anonymize)
     return case
