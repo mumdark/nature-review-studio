@@ -1,4 +1,4 @@
-# nature-review-studio v1.4.2
+# nature-review-studio v1.4.1
 
 **简体中文（默认）** · [English](README_EN.md)
 
@@ -12,14 +12,6 @@
 ```
 
 总体积 **~11 MB**。
-
-安装入口是 `skill/SKILL.md`；请保留完整发布目录中的 `scripts/` 和 `knowledge/`。`install.ps1` 会把入口复制到全局 skills 目录，并用 `.nrs_root` 记录本地发布目录，供离线回退使用。
-
-已安装的技能会在每次审稿、回复或知识入库任务开始时检查 GitHub `main`，按提交 SHA 缓存并选用完整版本。网络或更新失败时继续使用上一次完整本地版本，支持指定版本和离线使用；批量或组合任务只检查一次。原有 `update` 接口继续用于审稿知识库入库和蒸馏。[版本同步说明](skill/references/upstream-sync.md)
-
-同步器需要 Python 3.9+，在线查询和下载需要 Git。在发行根目录运行 `python3 scripts/sync_upstream.py sync --json`。可追加 `--version 1.4.2` 指定上游标签、`--commit <完整 SHA>` 指定提交、`--snapshot <本地发行目录>` 指定本地文件，或用 `--offline` 离线选择。指定版本只对本次任务生效。要使用本地这份代码，运行 `python3 scripts/sync_upstream.py sync --snapshot . --json`。
-
-用 `python3 scripts/sync_upstream.py verify-bundle` 检查发行清单，用 `python3 tests/test_sync_upstream.py` 在临时 Git 仓库中验收同步流程。
 
 
 ## codex 调用示例

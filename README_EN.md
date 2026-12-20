@@ -1,4 +1,4 @@
-# nature-review-studio v1.4.2
+# nature-review-studio v1.4.1
 
 [简体中文](README.md) · **English**
 
@@ -25,14 +25,6 @@ Please install the Skill located at https://github.com/mumdark/nature-review-stu
 
 
 Total size: **~11 MB**.
-
-The entry point is `skill/SKILL.md`; keep `scripts/` and `knowledge/` in the complete release directory. `install.ps1` copies the entry to the global skills directory and records the local release root in `.nrs_root` for offline fallback.
-
-At the start of each review, response, or knowledge-ingestion task, the installed skill checks GitHub `main` and selects a complete version cached by commit SHA. If the network or update fails, it uses the last complete local version. Explicit version choices and offline work are supported; batches and combined tasks check once. The existing `update` interface continues to ingest and distill review knowledge. [Version sync](skill/references/upstream-sync.md)
-
-Use Python 3.9+ and Git for online selection. From the release root, run `python3 scripts/sync_upstream.py sync --json`. Select an exact tag with `--version 1.4.2`, a commit with `--commit <full SHA>`, or local files with `--snapshot .`. Use `--offline` for local selection without Git. Explicit choices apply to the current task only.
-
-Run `python3 scripts/sync_upstream.py verify-bundle` to check release resources and `python3 tests/test_sync_upstream.py` to exercise the sync workflow against temporary Git repositories.
 
 ## Codex Usage Examples
 
