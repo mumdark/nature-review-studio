@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Install nature-review-studio v1.4.1 from a flat release directory.
+  Install nature-review-studio v1.4.2 from a flat release directory.
 
 .DESCRIPTION
   Copies <ReleaseRoot>/skill/ to $GlobalSkillsRoot/nature-review-studio,
@@ -35,6 +35,13 @@ if (-not (Test-Path $Source)) {
     exit 1
 }
 
+# Validate the source before moving an existing installation.
+$Python = Get-Command python3, python -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $Python) { throw "Python 3.9+ is required to verify the release." }
+$SyncScript = Join-Path $ReleaseRoot "scripts/sync_upstream.py"
+& $Python.Source $SyncScript verify-bundle --release-root $ReleaseRoot
+if ($LASTEXITCODE -ne 0) { throw "Release verification failed." }
+
 # Backup existing install
 if (Test-Path $Dest) {
     $Stamp = (Get-Date).ToString("yyyyMMdd_HHmmss")
@@ -67,11 +74,12 @@ if (Test-Path $skill) {
     exit 2
 }
 
-foreach ($ref in @("workflow.md","review-axes.md","response-axes.md","adversarial-checklist.md","source-basis.md","render-docx.md")) {
+foreach ($ref in @("upstream-sync.md","workflow.md","review-axes.md","response-axes.md","adversarial-checklist.md","source-basis.md","render-docx.md")) {
     $p = Join-Path $Dest "references\$ref"
     if (-not (Test-Path $p)) { Write-Error "missing reference $p"; exit 3 }
 }
 Write-Host ""
-Write-Host "[ok] Installed nature-review-studio v1.4.1 to $Dest"
+Write-Host "[ok] Installed nature-review-studio v1.4.2 to $Dest"
 Write-Host "     NRS_ROOT=$ReleaseRoot"
-Write-Host "     Optional: run Update workflow in Codex to refresh the install."
+Write-Host "     Each task checks GitHub main; offline work uses a complete local version."
+Write-Host "     The Update interface ingests PRF material into the knowledge base."
